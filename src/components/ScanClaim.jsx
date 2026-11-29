@@ -37,13 +37,14 @@ export default function ScanClaim({ onBack }) {
             const orderNo = parseOrderNumberFromScan(decoded);
             if (!orderNo) { setError("QR didn't contain an order number."); return; }
             try {
-              setBusy(true);
+              setBusy(true); setError("");
               const claim = await claimPickupByOrderNo(orderNo);
               setToast({ type: "success", msg: claim?.alreadyClaimed ? t("already_claimed") : (t("claimed_success") || "Order claimed.") });
               if (toastTimer.current) clearTimeout(toastTimer.current);
               toastTimer.current = setTimeout(() => setToast(null), 2000);
             } catch (e) {
-              setError(errorText(e, "Claim failed"));
+              const msg = errorText(e, "Claim failed");
+              setError(/already delivered/i.test(msg) ? t("order_already_delivered") : msg);
             } finally { setBusy(false); }
           },
           (err) => { setError(errorText(err, t("camera_init_failed"))); setScanOpen(false); }
