@@ -40,7 +40,7 @@ export default function OrderDetailsModal({ open, onClose, order, onUnableToDeli
 
             {/* Header */}
             <div className="flex items-center justify-between px-5 py-3 border-b border-[#DDDDDD]">
-              <div className="font-semibold text-[#222222]">{t("order_details")}</div>
+              <div className="text-[19px] font-bold text-[#222222]">{t("order_details")}</div>
               <button onClick={onClose} className="p-1.5 text-[#717171] rounded-full" aria-label={t("close")}>
                 <X size={20} />
               </button>
@@ -50,7 +50,7 @@ export default function OrderDetailsModal({ open, onClose, order, onUnableToDeli
               {/* Order # + status */}
               <div className="flex items-start justify-between px-5 pt-5 pb-3 border-b border-[#DDDDDD]">
                 <div>
-                  <div className="text-xs text-[#717171] mb-0.5">{t("order_label")}</div>
+                  <div className="text-xs text-[#717171] mb-0.5">{t("order_number_label")}</div>
                   <div className="text-lg font-bold text-[#222222] break-all"><bdi dir="ltr">#{safe(order.orderNo)}</bdi></div>
                 </div>
                 <StatusBadge value={order.currentStatus || order.orderStatus} manual={!!order.deliveredManually} />
@@ -91,7 +91,7 @@ export default function OrderDetailsModal({ open, onClose, order, onUnableToDeli
               {/* Items */}
               {Array.isArray(order.items) && order.items.length > 0 && (
                 <div className="mx-5 mb-4 rounded-xl bg-[#F7F7F7] p-4">
-                  <div className="text-xs font-semibold text-[#717171] uppercase tracking-wide mb-2">{t("items")}</div>
+                  <div className="text-[15px] font-bold text-[#222222] mb-2">{t("order_info")}</div>
                   <ul className="space-y-1.5">
                     {order.items.map((it, idx) => (
                       <li key={idx} className="flex items-center justify-between text-sm text-[#222222]">
@@ -106,7 +106,7 @@ export default function OrderDetailsModal({ open, onClose, order, onUnableToDeli
               {/* Status history */}
               {Array.isArray(order.statusHistory) && order.statusHistory.length > 0 && (
                 <div className="mx-5 mb-6 rounded-xl bg-[#F7F7F7] p-4">
-                  <div className="text-xs font-semibold text-[#717171] uppercase tracking-wide mb-3">{t("status_history")}</div>
+                  <div className="text-[15px] font-bold text-[#222222] mb-3">{t("status_history")}</div>
                   <div className="space-y-2.5">
                     {order.statusHistory.slice().reverse().map((h, i) => (
                       <div key={i} className="flex items-center gap-3">
@@ -122,7 +122,7 @@ export default function OrderDetailsModal({ open, onClose, order, onUnableToDeli
               {/* Active order: the driver can report they could not deliver it */}
               {onUnableToDeliver && (
                 <div className="px-5 pb-6">
-                  <button onClick={onUnableToDeliver} className="btn-outline btn w-full" style={{ borderColor: "#222222", borderWidth: 2 }}>
+                  <button onClick={onUnableToDeliver} className="btn-outline btn w-full" style={{ borderColor: "#222222", borderWidth: 2, fontWeight: 700 }}>
                     {t("cant_deliver")}
                   </button>
                 </div>
