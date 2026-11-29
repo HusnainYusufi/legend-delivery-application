@@ -232,7 +232,7 @@ export default function PickupPool() {
             if (!orderNo) return;
             try {
               const claim = await claimPickupByOrderNo(orderNo);
-              setToast({ type: "success", msg: claim?.alreadyClaimed ? t("already_claimed") : (t("claimed_success") || "Claimed!") });
+              setToast({ type: "success", msg: claim?.alreadyClaimed ? t("already_claimed", { orderNo }) : (t("claimed_success", { orderNo }) || "Claimed!") });
               if (toastTimer.current) clearTimeout(toastTimer.current);
               toastTimer.current = setTimeout(() => setToast(null), 2000);
               await loadPool({ reset: true });
