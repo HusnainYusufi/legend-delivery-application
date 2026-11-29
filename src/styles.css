@@ -690,7 +690,6 @@ body.overflow-hidden { overflow: hidden; }
 .ur-info { display: flex; align-items: center; gap: 12px; margin-top: 16px; padding: 12px 14px; border-radius: 14px; background: #FEF7E3; color: #92400E; font-size: 13px; }
 .ur-info svg { flex-shrink: 0; color: #D97706; }
 .ur-submit { padding: 15px; font-size: 16px; font-weight: 800; }
-.ur-later { display: block; margin: 14px auto 0; font-size: 14px; font-weight: 600; color: var(--text-2); text-decoration: underline; text-underline-offset: 3px; }
 
 /* Order Details (delivered) */
 .dd-row { display: flex; align-items: center; gap: 14px; background: var(--surface); border-radius: 18px; padding: 16px; box-shadow: var(--shadow-sm); }
