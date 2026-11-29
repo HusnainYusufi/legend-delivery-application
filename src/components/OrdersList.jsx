@@ -100,14 +100,22 @@ export default function OrdersList({ showDeliveredOnly = false, onBack, onOpenDe
   const [noteSuccess, setNoteSuccess] = useState("");
   const [noteComment, setNoteComment] = useState("");
   const [noteReason, setNoteReason] = useState("");
+  const [noteStep, setNoteStep] = useState("reason"); // "reason" -> "confirm"
 
-  // Why the driver is returning the order (API ReturnReasonEnum).
+  // Why the driver could not deliver (API ReturnReasonEnum).
   const RETURN_REASONS = [
-    { value: "CUSTOMER_NOT_AVAILABLE", label: t("reason_not_available"), description: t("reason_not_available_desc") },
-    { value: "CUSTOMER_REFUSED",       label: t("reason_refused"),       description: t("reason_refused_desc") },
-    { value: "WRONG_ADDRESS",          label: t("reason_wrong_address"), description: t("reason_wrong_address_desc") },
+    { value: "CUSTOMER_NO_RESPONSE", label: t("reason_no_response") },
+    { value: "CUSTOMER_POSTPONED",   label: t("reason_postponed") },
+    { value: "RECEIVE_ANOTHER_TIME", label: t("reason_another_time") },
+    { value: "CHANGE_PRODUCT",       label: t("reason_change_product") },
+    { value: "OTHER",                label: t("reason_other") },
   ];
-  const canReturn = !!noteReason && !noteLoading; // the note is optional
+  // The note is optional, except for "Other".
+  const canReturn = !!noteReason && !noteLoading && (noteReason !== "OTHER" || noteComment.trim().length > 0);
+  const openUnableToDeliver = (o) => {
+    setNoteOrder(o); setNoteOpen(true); setNoteError(""); setNoteComment(""); setNoteReason(""); setNoteStep("reason");
+  };
+  const isActive = (o) => ["IN_TRANSIT", "OUT_FOR_DELIVERY"].includes(pkgStatusOf(o));
 
   const [deliveredMsg, setDeliveredMsg] = useState("");
   const [detailsOpen, setDetailsOpen] = useState(false);
@@ -405,7 +413,7 @@ export default function OrdersList({ showDeliveredOnly = false, onBack, onOpenDe
                         {t("verify_otp")}
                       </button>
                       <button
-                        onClick={() => { setNoteOrder(o); setNoteOpen(true); setNoteError(""); setNoteComment(""); setNoteReason(""); }}
+                        onClick={() => openUnableToDeliver(o)}
                         className="btn-outline-red btn text-sm px-3 py-2"
                         aria-label={t("cant_deliver")}
                       >
@@ -472,9 +480,16 @@ export default function OrdersList({ showDeliveredOnly = false, onBack, onOpenDe
       />
 
       {/* Details Modal */}
-      <OrderDetailsModal open={detailsOpen} order={detailsOrder} onClose={() => setDetailsOpen(false)} />
+      <OrderDetailsModal
+        open={detailsOpen}
+        order={detailsOrder}
+        onClose={() => setDetailsOpen(false)}
+        onUnableToDeliver={isDriver && detailsOrder && isActive(detailsOrder)
+          ? () => { setDetailsOpen(false); openUnableToDeliver(detailsOrder); }
+          : undefined}
+      />
 
-      {/* Delivery Note Sheet */}
+      {/* Unable to Deliver: pick a reason, then confirm (optional note) */}
       <AnimatePresence>
       {noteOpen && (
         <motion.div
@@ -488,78 +503,88 @@ export default function OrdersList({ showDeliveredOnly = false, onBack, onOpenDe
             key="note-sheet"
             initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }}
             transition={{ type: "spring", damping: 32, stiffness: 320 }}
-            className="bg-white w-full max-w-[480px] rounded-t-2xl shadow-2xl"
+            className="bg-white w-full max-w-[480px] rounded-t-2xl shadow-2xl max-h-[92vh] overflow-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex justify-center pt-3 pb-1">
               <div className="w-10 h-1 bg-[#DDDDDD] rounded-full" />
             </div>
-            <div className="flex items-center justify-between px-5 py-3 border-b border-[#DDDDDD]">
-              <div className="font-semibold text-[var(--text)] flex items-center gap-2">
-                <AlertTriangle size={18} className="text-amber-500" />
-                {t("cant_deliver")}
-              </div>
-              <button onClick={() => setNoteOpen(false)} className="p-1.5 text-[var(--muted)] rounded-full" aria-label={t("close")}>
-                <X size={20} />
+            <div className="flex items-start gap-3 px-5 pt-2">
+              <button onClick={() => setNoteOpen(false)} className="p-1.5 -ms-1.5 text-[var(--text)] rounded-full" aria-label={t("close")}>
+                <X size={22} />
               </button>
+              <div className="min-w-0 pt-0.5">
+                <div className="text-[19px] font-bold text-[var(--text)]">{t("cant_deliver")}</div>
+                <div className="text-sm text-[var(--muted)] mt-1">
+                  {noteStep === "reason" ? t("unable_select_reason") : <>{t("order_label")} <bdi dir="ltr">#{noteOrder?.orderNo}</bdi></>}
+                </div>
+              </div>
             </div>
-            <div className="px-5 pt-4 pb-8">
-              <p className="text-sm text-[var(--muted)] mb-1">{t("order_label")}</p>
-              <p className="font-semibold text-[var(--text)] mb-4"><bdi dir="ltr">#{noteOrder?.orderNo}</bdi></p>
-
+            <div className="px-5 pt-5 pb-8">
               {noteError && (
                 <div className="mb-3 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700">{noteError}</div>
               )}
 
-              <p className="text-sm text-[var(--muted)] mb-3">{t("return_explain")}</p>
+              {noteStep === "reason" ? (
+                <>
+                  <div className="space-y-2.5 mb-5" role="radiogroup" aria-label={t("unable_select_reason")}>
+                    {RETURN_REASONS.map((r) => {
+                      const on = noteReason === r.value;
+                      return (
+                        <button
+                          key={r.value}
+                          type="button"
+                          role="radio"
+                          aria-checked={on}
+                          onClick={() => setNoteReason(r.value)}
+                          className={`w-full flex items-center justify-between gap-3 px-4 py-3.5 rounded-xl border bg-white text-start transition-colors ${on ? "border-[#ffcc02]" : "border-[#DDDDDD]"}`}
+                        >
+                          <span className="text-[15px] font-medium text-[var(--text)]">{r.label}</span>
+                          <span aria-hidden="true" className={`flex-shrink-0 w-6 h-6 rounded-full border-2 flex items-center justify-center ${on ? "border-[#ffcc02]" : "border-[#BDBDBD]"}`}>
+                            {on && <span className="w-3 h-3 rounded-full bg-[#ffcc02]" />}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <button onClick={() => setNoteStep("confirm")} disabled={!noteReason} className="btn-primary btn w-full">
+                    {t("continue_btn")}
+                  </button>
+                </>
+              ) : (
+                <>
+                  <div className="rounded-xl bg-[#F7F7F7] px-4 py-3 mb-3">
+                    <div className="text-xs text-[var(--muted)]">{t("unable_reason_label")}</div>
+                    <div className="text-sm font-semibold text-[var(--text)] mt-0.5">
+                      {RETURN_REASONS.find((r) => r.value === noteReason)?.label}
+                    </div>
+                  </div>
+                  <p className="text-sm text-[var(--muted)] mb-4">{t("return_explain")}</p>
 
-              <div className="text-sm font-semibold text-[var(--text)] mb-2">{t("return_reason_label")}</div>
-              <div className="space-y-2.5 mb-4" role="radiogroup" aria-label={t("return_reason_label")}>
-                {RETURN_REASONS.map((r) => {
-                  const on = noteReason === r.value;
-                  return (
-                    <button
-                      key={r.value}
-                      type="button"
-                      role="radio"
-                      aria-checked={on}
-                      onClick={() => setNoteReason(r.value)}
-                      disabled={noteLoading}
-                      className={`w-full p-4 rounded-xl border text-start transition-colors disabled:opacity-50 ${on ? "border-[#ffcc02] bg-[#FFF8D6]" : "border-[#DDDDDD] bg-[#F7F7F7] hover:bg-[#EEEEEE]"}`}
-                    >
-                      <div className="font-semibold text-[var(--text)] text-sm">{r.label}</div>
-                      <div className="text-xs text-[var(--muted)] mt-0.5">{r.description}</div>
-                    </button>
-                  );
-                })}
-              </div>
+                  <label className="block text-sm font-semibold text-[var(--text)] mb-1" htmlFor="attempt-note">
+                    {noteReason === "OTHER" ? t("other_note_label") : t("attempt_note_label")}
+                  </label>
+                  <textarea
+                    id="attempt-note"
+                    value={noteComment}
+                    onChange={(e) => setNoteComment(e.target.value.slice(0, 300))}
+                    maxLength={300}
+                    rows={3}
+                    dir="auto"
+                    placeholder={t("attempt_note_placeholder")}
+                    disabled={noteLoading}
+                    className="w-full mb-4 rounded-xl border border-[#DDDDDD] bg-white px-3 py-2.5 text-sm text-[var(--text)] resize-none focus:outline-none focus:border-[var(--text)]"
+                  />
 
-              <label className="block text-sm font-semibold text-[var(--text)] mb-1" htmlFor="attempt-note">
-                {t("attempt_note_label")}
-              </label>
-              <textarea
-                id="attempt-note"
-                value={noteComment}
-                onChange={(e) => setNoteComment(e.target.value.slice(0, 300))}
-                maxLength={300}
-                rows={2}
-                dir="auto"
-                placeholder={t("attempt_note_placeholder")}
-                disabled={noteLoading}
-                className="w-full mb-4 rounded-xl border border-[#DDDDDD] bg-white px-3 py-2.5 text-sm text-[var(--text)] resize-none focus:outline-none focus:border-[var(--text)]"
-              />
-
-              <button onClick={onReturnOrder} disabled={!canReturn} className="btn-primary btn w-full">
-                {noteLoading ? <Loader2 size={18} className="animate-spin" /> : <Undo2 size={18} />}
-                {noteLoading ? t("submitting") : t("return_order")}
-              </button>
-
-              <button
-                onClick={() => setNoteOpen(false)}
-                className="btn-outline btn w-full mt-4"
-              >
-                {t("cancel")}
-              </button>
+                  <button onClick={onReturnOrder} disabled={!canReturn} className="btn-primary btn w-full">
+                    {noteLoading ? <Loader2 size={18} className="animate-spin" /> : <Undo2 size={18} />}
+                    {noteLoading ? t("submitting") : t("return_order")}
+                  </button>
+                  <button onClick={() => setNoteStep("reason")} disabled={noteLoading} className="btn-outline btn w-full mt-3">
+                    {t("back")}
+                  </button>
+                </>
+              )}
             </div>
           </motion.div>
         </motion.div>

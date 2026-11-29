@@ -9,7 +9,7 @@ import { fmtDay } from "../lib/format.js";
 
 const safe = (v, fb = "-") => (v === null || v === undefined ? fb : String(v));
 
-export default function OrderDetailsModal({ open, onClose, order }) {
+export default function OrderDetailsModal({ open, onClose, order, onUnableToDeliver }) {
   const { t } = useTranslation();
   const statusText = (s) => t(`statuses.${s}`, { defaultValue: safe(s).replace(/_/g, " ") });
   return (
@@ -116,6 +116,15 @@ export default function OrderDetailsModal({ open, onClose, order }) {
                       </div>
                     ))}
                   </div>
+                </div>
+              )}
+
+              {/* Active order: the driver can report they could not deliver it */}
+              {onUnableToDeliver && (
+                <div className="px-5 pb-6">
+                  <button onClick={onUnableToDeliver} className="btn-outline btn w-full" style={{ borderColor: "#222222", borderWidth: 2 }}>
+                    {t("cant_deliver")}
+                  </button>
                 </div>
               )}
             </div>
