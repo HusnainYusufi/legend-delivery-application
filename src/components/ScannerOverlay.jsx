@@ -37,9 +37,9 @@ export default function ScannerOverlay({ visible, onClose, scannerDivId, title }
   return (
     <div
       ref={overlayRef}
-      className="fixed inset-0 z-[100] bg-black/95 backdrop-blur-sm flex flex-col"
+      className="fixed inset-0 z-[100] bg-black/95 backdrop-blur-sm flex flex-col pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)]"
     >
-      <div className="absolute top-4 left-4 right-4 flex items-center justify-between z-10">
+      <div className="absolute top-[calc(1rem+env(safe-area-inset-top,0px))] left-4 right-4 flex items-center justify-between z-10">
         <span className="font-semibold text-white text-base">{title}</span>
         <button
           onClick={onClose}

@@ -30,7 +30,7 @@ export default function OrderDetailsModal({ open, onClose, order, onUnableToDeli
             initial="hidden"
             animate="show"
             exit="exit"
-            className="bg-white w-full max-w-[480px] rounded-t-2xl shadow-2xl overflow-hidden"
+            className="bg-white w-full max-w-[480px] rounded-t-2xl shadow-2xl overflow-hidden pb-[env(safe-area-inset-bottom,0px)]"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Drag handle */}

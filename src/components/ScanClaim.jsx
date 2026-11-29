@@ -67,7 +67,7 @@ export default function ScanClaim({ onBack }) {
   return (
     <section className="view-animate">
       {/* Header */}
-      <div className="flex items-center gap-3 px-4 py-4 border-b border-[#DDDDDD] bg-white">
+      <div className="flex items-center gap-3 px-4 pt-[calc(1rem+env(safe-area-inset-top,0px))] pb-4 border-b border-[#DDDDDD] bg-white">
         <button onClick={onBack} className="p-2 text-[var(--muted)] rounded-full hover:bg-[#F7F7F7]">
           <ArrowLeft size={22} className="rtl-flip" />
         </button>
@@ -117,7 +117,7 @@ export default function ScanClaim({ onBack }) {
 
       {/* Toast */}
       {toast && (
-        <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-[120] rounded-full px-5 py-3 shadow-lg text-white flex items-center gap-2"
+        <div className="fixed bottom-[calc(6rem+env(safe-area-inset-bottom,0px))] left-1/2 -translate-x-1/2 z-[120] rounded-full px-5 py-3 shadow-lg text-white flex items-center gap-2"
           style={{ background: 'linear-gradient(to right, #ffcc02, #e6b800)' }}>
           <CheckCircle size={18} />
           <span className="font-semibold text-sm">{toast.msg}</span>

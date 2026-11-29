@@ -264,7 +264,7 @@ export default function OrdersList({ showDeliveredOnly = false, onBack, onOpenDe
 
       {/* Header */}
       {!deliveredView && (
-      <div className="flex items-center justify-between px-4 py-4 border-b border-[#DDDDDD] bg-white">
+      <div className="flex items-center justify-between px-4 pt-[calc(1rem+env(safe-area-inset-top,0px))] pb-4 border-b border-[#DDDDDD] bg-white">
         <h2 className="text-[17px] font-bold text-[var(--text)]">{pageTitle}</h2>
         <button
           onClick={() => load({ reset: true })}
@@ -503,7 +503,7 @@ export default function OrdersList({ showDeliveredOnly = false, onBack, onOpenDe
             key="note-sheet"
             initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }}
             transition={{ type: "spring", damping: 32, stiffness: 320 }}
-            className="bg-white w-full max-w-[480px] rounded-t-2xl shadow-2xl max-h-[92vh] overflow-auto"
+            className="bg-white w-full max-w-[480px] rounded-t-2xl shadow-2xl max-h-[92vh] overflow-auto pb-[env(safe-area-inset-bottom,0px)]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex justify-center pt-3 pb-1">
@@ -615,7 +615,7 @@ export default function OrdersList({ showDeliveredOnly = false, onBack, onOpenDe
 
       {/* Note success */}
       {noteSuccess && (
-        <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-[150] w-max max-w-[90vw] rounded-2xl px-5 py-3 shadow-lg text-white text-sm font-semibold flex items-center gap-2 bg-amber-500">
+        <div className="fixed bottom-[calc(6rem+env(safe-area-inset-bottom,0px))] left-1/2 -translate-x-1/2 z-[150] w-max max-w-[90vw] rounded-2xl px-5 py-3 shadow-lg text-white text-sm font-semibold flex items-center gap-2 bg-amber-500">
           <AlertTriangle size={16} />
           {noteSuccess}
         </div>
