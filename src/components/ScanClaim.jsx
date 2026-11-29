@@ -13,6 +13,11 @@ export default function ScanClaim({ onBack }) {
   const [toast, setToast] = useState(null);
   const [error, setError] = useState("");
   const scannerRef = useRef(null);
+  // The camera keeps decoding (12 frames a second) until stop() finishes, so
+  // one label can fire several times. Only the first read of a session counts;
+  // the rest used to send a second claim whose "already in your list" reply
+  // replaced the success message.
+  const handledRef = useRef(false);
   const scanDelayTimer = useRef(null);
   const toastTimer = useRef(null);
   const scannerDivId = "scan-claim-div";
@@ -32,6 +37,8 @@ export default function ScanClaim({ onBack }) {
         const s = await startWebQrScanner(
           scannerDivId,
           async (decoded) => {
+            if (handledRef.current) return;
+            handledRef.current = true;
             await stopScanner();
             setScanOpen(false);
             const orderNo = parseOrderNumberFromScan(decoded);
@@ -39,9 +46,9 @@ export default function ScanClaim({ onBack }) {
             try {
               setBusy(true); setError("");
               const claim = await claimPickupByOrderNo(orderNo);
-              setToast({ type: "success", msg: claim?.alreadyClaimed ? t("already_claimed") : (t("claimed_success") || "Order claimed.") });
+              setToast({ type: "success", msg: claim?.alreadyClaimed ? t("already_claimed", { orderNo }) : t("claimed_success", { orderNo }) });
               if (toastTimer.current) clearTimeout(toastTimer.current);
-              toastTimer.current = setTimeout(() => setToast(null), 2000);
+              toastTimer.current = setTimeout(() => setToast(null), 3000);
             } catch (e) {
               const msg = errorText(e, "Claim failed");
               setError(/already delivered/i.test(msg) ? t("order_already_delivered") : msg);
@@ -91,7 +98,7 @@ export default function ScanClaim({ onBack }) {
         </p>
 
         <button
-          onClick={() => { setScannerKey((k) => k + 1); setScanOpen(true); }}
+          onClick={() => { handledRef.current = false; setScannerKey((k) => k + 1); setScanOpen(true); }}
           disabled={busy}
           className="btn-primary btn mt-8 w-full max-w-xs mx-auto"
         >
@@ -118,9 +125,9 @@ export default function ScanClaim({ onBack }) {
 
       {/* Toast */}
       {toast && (
-        <div className="fixed bottom-[calc(6rem+env(safe-area-inset-bottom,0px))] left-1/2 -translate-x-1/2 z-[120] rounded-full px-5 py-3 shadow-lg text-white flex items-center gap-2"
+        <div className="fixed bottom-[calc(6rem+env(safe-area-inset-bottom,0px))] left-1/2 -translate-x-1/2 z-[120] w-max max-w-[90vw] rounded-2xl px-5 py-3 shadow-lg text-[#222222] flex items-center gap-2"
           style={{ background: 'linear-gradient(to right, #ffcc02, #e6b800)' }}>
-          <CheckCircle size={18} />
+          <CheckCircle size={18} className="flex-shrink-0" />
           <span className="font-semibold text-sm">{toast.msg}</span>
         </div>
       )}
