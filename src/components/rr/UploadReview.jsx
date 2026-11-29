@@ -1,8 +1,7 @@
 // src/components/rr/UploadReview.jsx
 // Upload a Review: opened from an All Delivered card, so the order is filled
 // in. A screenshot is required; link and note are optional. Submit puts the
-// review in Pending verification. "Save for Later" keeps the draft on this
-// phone (per order) and restores it next time.
+// review in Pending verification.
 import React, { useEffect, useRef, useState } from "react";
 import { Package, CalendarDays, User, MapPin, ImageIcon, Upload, X, Link2, PencilLine, Info, Send, Loader2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -12,19 +11,7 @@ import { fmtDay } from "../../lib/format.js";
 import { submitReview } from "../../lib/api.js";
 
 const NOTE_MAX = 200;
-const draftKey = (orderNo) => `ld.reviewDraft.${orderNo}`;
 const dayOf = (d) => fmtDay(d);
-
-const readDraft = (orderNo) => {
-  try { return JSON.parse(localStorage.getItem(draftKey(orderNo)) || "null"); } catch { return null; }
-};
-const dataUrlToFile = async (dataUrl, name) => {
-  const blob = await (await fetch(dataUrl)).blob();
-  return new File([blob], name, { type: blob.type || "image/jpeg" });
-};
-const fileToDataUrl = (file) => new Promise((res, rej) => {
-  const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file);
-});
 
 export default function UploadReview({ order, onBack, onSubmitted, toast }) {
   const { t } = useTranslation();
@@ -36,14 +23,6 @@ export default function UploadReview({ order, onBack, onSubmitted, toast }) {
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-
-  // Restore a saved draft for this order.
-  useEffect(() => {
-    const d = orderNo && readDraft(orderNo);
-    if (!d) return;
-    setLink(d.link || ""); setNote(d.note || "");
-    if (d.shot) dataUrlToFile(d.shot, d.shotName || "review.jpg").then((f) => { setFile(f); setPreview(d.shot); }).catch(() => {});
-  }, [orderNo]);
 
   useEffect(() => () => { if (preview && preview.startsWith("blob:")) URL.revokeObjectURL(preview); }, [preview]);
 
@@ -64,23 +43,11 @@ export default function UploadReview({ order, onBack, onSubmitted, toast }) {
     setError("");
   };
 
-  const saveForLater = async () => {
-    try {
-      const shot = file && file.size < 2.5 * 1024 * 1024 ? await fileToDataUrl(file) : null;
-      localStorage.setItem(draftKey(orderNo), JSON.stringify({ link, note, shot, shotName: file?.name || null }));
-      toast?.("success", t("review_saved_for_later"));
-    } catch {
-      toast?.("error", t("review_save_failed"));
-    }
-    onBack?.();
-  };
-
   const submit = async () => {
     if (!file) { setError(t("review_need_screenshot")); return; }
     setBusy(true); setError("");
     try {
       await submitReview({ orderNo, file, link: link.trim(), note: note.trim() });
-      try { localStorage.removeItem(draftKey(orderNo)); } catch {}
       toast?.("success", t("review_submitted"), 3000);
       onSubmitted?.();
     } catch (e) {
@@ -157,7 +124,6 @@ export default function UploadReview({ order, onBack, onSubmitted, toast }) {
           {busy ? <Loader2 size={18} className="animate-spin" /> : <Send size={18} className="rtl-flip" />}
           {t("review_submit")}
         </button>
-        <button type="button" className="ur-later" onClick={saveForLater} disabled={busy}>{t("review_save_later")}</button>
       </div>
     </section>
   );
