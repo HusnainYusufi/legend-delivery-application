@@ -307,7 +307,7 @@ export default function PickupPool() {
   return (
     <section className="view-animate pb-2">
       {/* Header */}
-      <div ref={headerRef} className="flex items-center justify-between px-4 py-4 bg-white border-b border-[#DDDDDD]">
+      <div ref={headerRef} className="flex items-center justify-between px-4 pt-[calc(1rem+env(safe-area-inset-top,0px))] pb-4 bg-white border-b border-[#DDDDDD]">
         <h2 className="text-[17px] font-semibold text-[var(--text)]">
           {t("pickup_pool") || "Pickup Pool"}
         </h2>
@@ -427,7 +427,7 @@ export default function PickupPool() {
       {toast && (
         <div
           ref={toastRef}
-          className="fixed bottom-24 left-1/2 -translate-x-1/2 z-[120] rounded-full px-5 py-3 shadow-lg text-white flex items-center gap-2"
+          className="fixed bottom-[calc(6rem+env(safe-area-inset-bottom,0px))] left-1/2 -translate-x-1/2 z-[120] rounded-full px-5 py-3 shadow-lg text-white flex items-center gap-2"
           style={{ background: "linear-gradient(to right, #ffcc02, #e6b800)" }}
         >
           <CheckCircle2 size={18} />

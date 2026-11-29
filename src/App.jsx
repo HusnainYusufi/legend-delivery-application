@@ -128,7 +128,7 @@ export default function App() {
               initial="hidden"
               animate="show"
               exit="exit"
-              className="px-4 pt-6"
+              className="px-4 pt-[calc(1.5rem+env(safe-area-inset-top,0px))]"
             >
               {/* Track order card: search by order number */}
               <form
@@ -281,7 +281,7 @@ export default function App() {
             initial={{ opacity: 0, y: 20, scale: 0.9 }}
             animate={{ opacity: 1, y: 0, scale: 1, transition: { type: "spring", damping: 20, stiffness: 300 } }}
             exit={{ opacity: 0, y: 10, scale: 0.95, transition: { duration: 0.15 } }}
-            className="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 rounded-full px-5 py-3 shadow-lg flex items-center gap-2 text-sm font-semibold"
+            className="fixed bottom-[calc(6rem+env(safe-area-inset-bottom,0px))] left-1/2 -translate-x-1/2 z-50 rounded-full px-5 py-3 shadow-lg flex items-center gap-2 text-sm font-semibold"
             style={{
               background: toast.type === "success" ? "linear-gradient(to right, #ffcc02, #e6b800)" : "#C13515",
               color: toast.type === "success" ? "#1A1A1A" : "#fff",
