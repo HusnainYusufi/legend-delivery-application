@@ -4,7 +4,9 @@
 // by email; the driver can download it here. Claimed rewards can't be picked
 // again, so the balance shown is always what is left to claim. One claim a
 // month: after it, the rewards stay listed but can't be picked until the
-// next month.
+// next month. A claim must reach the minimum set by the office (50 SAR by
+// default); until it does, Claim stays off and the bar says how much is
+// missing.
 import React, { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Wallet, CheckCircle2, Circle, MapPin, CalendarDays, CalendarClock, Loader2, RefreshCcw, Download, Mail, MailWarning, FileText, Send } from "lucide-react";
@@ -58,6 +60,10 @@ export default function ClaimRewards({ onBack, toast }) {
   const canClaim = data?.canClaim !== false;
   const allPicked = claimable.length > 0 && picked.size === claimable.length;
   const pickedSar = useMemo(() => claimable.filter((r) => picked.has(r.id)).reduce((s, r) => s + (r.rewardSar || 0), 0), [claimable, picked]);
+  // Older servers send no minimum: none applies.
+  const minSar = typeof data?.minClaimSar === "number" ? data.minClaimSar : 0;
+  const belowMin = pickedSar < minSar;
+  const balanceBelowMin = !!b && claimable.length > 0 && b.claimableSar < minSar;
 
   const toggle = (id) => setPicked((prev) => {
     const next = new Set(prev);
@@ -158,6 +164,15 @@ export default function ClaimRewards({ onBack, toast }) {
             </div>
           </div>
         )}
+        {data && canClaim && balanceBelowMin && (
+          <div className="cl-wait">
+            <Wallet size={20} className="flex-shrink-0" />
+            <div>
+              <div className="font-bold"><Trans i18nKey="claim_min_title" components={{ money: <Money amount={minSar} /> }} /></div>
+              <div className="text-[13px] mt-0.5"><Trans i18nKey="claim_min_have" components={{ money: <Money amount={b.claimableSar} /> }} /></div>
+            </div>
+          </div>
+        )}
         {!data && loading && (
           <div className="flex justify-center py-12"><Loader2 size={26} className="animate-spin text-[var(--red)]" /></div>
         )}
@@ -191,8 +206,13 @@ export default function ClaimRewards({ onBack, toast }) {
             <div className="min-w-0">
               <div className="text-[12px] text-[var(--muted)]">{t("claim_selected", { count: picked.size })}</div>
               <div className="text-[18px] font-extrabold text-[var(--text)] leading-tight"><Money amount={pickedSar} /></div>
+              {belowMin && (
+                <div className="text-[12px] font-semibold text-[#92400E] mt-0.5">
+                  <Trans i18nKey="claim_min_more" components={{ money: <Money amount={minSar - pickedSar} /> }} />
+                </div>
+              )}
             </div>
-            <button type="button" className="btn btn-primary cl-claim" disabled={!picked.size || busy} onClick={() => setConfirming(true)}>
+            <button type="button" className="btn btn-primary cl-claim" disabled={!picked.size || busy || belowMin} onClick={() => setConfirming(true)}>
               <Send size={17} className="rtl-flip" />{t("claim_cta")}
             </button>
           </div>
