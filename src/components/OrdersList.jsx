@@ -115,7 +115,6 @@ export default function OrdersList({ showDeliveredOnly = false, onBack, onOpenDe
   const openUnableToDeliver = (o) => {
     setNoteOrder(o); setNoteOpen(true); setNoteError(""); setNoteComment(""); setNoteReason(""); setNoteStep("reason");
   };
-  const isActive = (o) => ["IN_TRANSIT", "OUT_FOR_DELIVERY"].includes(pkgStatusOf(o));
 
   const [deliveredMsg, setDeliveredMsg] = useState("");
   const [detailsOpen, setDetailsOpen] = useState(false);
@@ -480,14 +479,7 @@ export default function OrdersList({ showDeliveredOnly = false, onBack, onOpenDe
       />
 
       {/* Details Modal */}
-      <OrderDetailsModal
-        open={detailsOpen}
-        order={detailsOrder}
-        onClose={() => setDetailsOpen(false)}
-        onUnableToDeliver={isDriver && detailsOrder && isActive(detailsOrder)
-          ? () => { setDetailsOpen(false); openUnableToDeliver(detailsOrder); }
-          : undefined}
-      />
+      <OrderDetailsModal open={detailsOpen} order={detailsOrder} onClose={() => setDetailsOpen(false)} />
 
       {/* Unable to Deliver: pick a reason, then confirm (optional note) */}
       <AnimatePresence>
